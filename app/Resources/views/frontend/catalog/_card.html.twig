@@ -21,9 +21,15 @@
             {% if product.brand and product.brand.isActive %}
                 <div class="small text-muted">{{ product.brand.name }}</div>
             {% endif %}
-            <h2 class="h6 card-title mb-2">
+            <h2 class="h6 card-title mb-1">
                 <a href="{{ path('product_show', {'slug': product.slug}) }}" class="text-decoration-none text-dark stretched-link">{{ product.name }}</a>
             </h2>
+            {% if product.reviewCount > 0 %}
+                <div class="small mb-2">
+                    {% include 'frontend/review/_stars.html.twig' with {'rating': product.ratingAverage} %}
+                    <span class="text-muted">({{ product.reviewCount }})</span>
+                </div>
+            {% endif %}
             <div class="mt-auto d-flex justify-content-between align-items-end">
                 <div>
                     {% if product.onSale %}

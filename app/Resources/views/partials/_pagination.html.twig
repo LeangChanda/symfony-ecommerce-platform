@@ -3,18 +3,19 @@
     {% set routeName = app.request.attributes.get('_route') %}
     {% set startPage = max(1, page - 2) %}
     {% set endPage = min(pages, page + 2) %}
+    {% set anchor = (fragment is defined and fragment) ? '#' ~ fragment : '' %}
     <nav aria-label="Pagination">
         <ul class="pagination pagination-sm mb-0 flex-wrap">
             <li class="page-item{{ page <= 1 ? ' disabled' : '' }}">
-                <a class="page-link" href="{{ path(routeName, params|merge({'page': page - 1})) }}">Previous</a>
+                <a class="page-link" href="{{ path(routeName, params|merge({'page': page - 1})) }}{{ anchor }}">Previous</a>
             </li>
             {% for p in startPage..endPage %}
                 <li class="page-item{{ p == page ? ' active' : '' }}">
-                    <a class="page-link" href="{{ path(routeName, params|merge({'page': p})) }}">{{ p }}</a>
+                    <a class="page-link" href="{{ path(routeName, params|merge({'page': p})) }}{{ anchor }}">{{ p }}</a>
                 </li>
             {% endfor %}
             <li class="page-item{{ page >= pages ? ' disabled' : '' }}">
-                <a class="page-link" href="{{ path(routeName, params|merge({'page': page + 1})) }}">Next</a>
+                <a class="page-link" href="{{ path(routeName, params|merge({'page': page + 1})) }}{{ anchor }}">Next</a>
             </li>
         </ul>
     </nav>

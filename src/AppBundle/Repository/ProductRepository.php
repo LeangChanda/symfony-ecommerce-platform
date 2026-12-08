@@ -137,6 +137,11 @@ class ProductRepository extends SoftDeletableRepository
             case 'name_asc':
                 $qb->orderBy('p.name', 'ASC')->addOrderBy('p.id', 'ASC');
                 break;
+            case 'rating':
+                $qb->orderBy('p.ratingAverage', 'DESC')
+                    ->addOrderBy('p.reviewCount', 'DESC')
+                    ->addOrderBy('p.id', 'DESC');
+                break;
             default:
                 $qb->orderBy('p.id', 'DESC');
         }

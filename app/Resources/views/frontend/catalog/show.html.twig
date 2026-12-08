@@ -62,6 +62,12 @@
                 <a href="{{ path('brand_show', {'slug': product.brand.slug}) }}" class="text-decoration-none text-muted">{{ product.brand.name }}</a>
             {% endif %}
             <h1 class="h2 mt-1">{{ product.name }}</h1>
+            {% if product.reviewCount > 0 %}
+                <a href="#reviews" class="text-decoration-none d-inline-block mb-1">
+                    {% include 'frontend/review/_stars.html.twig' with {'rating': product.ratingAverage} %}
+                    <span class="text-muted small">{{ product.ratingAverage|number_format(1) }} ({{ product.reviewCount }} review{{ product.reviewCount == 1 ? '' : 's' }})</span>
+                </a>
+            {% endif %}
             <div class="small text-muted mb-3">SKU: {{ product.sku }}</div>
 
             <div class="mb-3">
@@ -120,6 +126,7 @@
     {% endif %}
 
     {% if related %}
+        {% include 'frontend/review/_section.html.twig' %}
         <hr class="my-4">
         <h2 class="h5 mb-3">You may also like</h2>
         <div class="row row-cols-2 row-cols-md-4 g-3">

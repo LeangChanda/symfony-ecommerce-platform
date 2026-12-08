@@ -106,6 +106,21 @@ class Product
     private $status = self::STATUS_DRAFT;
 
     /**
+     * Average of the published ratings (0.00 when there are none).
+     * Kept up to date by ReviewManager.
+     *
+     * @ORM\Column(type="decimal", precision=3, scale=2, options={"default": 0})
+     */
+    private $ratingAverage = '0.00';
+
+    /**
+     * Number of published reviews.
+     *
+     * @ORM\Column(type="integer", options={"default": 0})
+     */
+    private $reviewCount = 0;
+
+    /**
      * @ORM\OneToMany(targetEntity="ProductImage", mappedBy="product", cascade={"persist"})
      * @ORM\OrderBy({"id" = "ASC"})
      */
@@ -287,6 +302,24 @@ class Product
     public function isActive()
     {
         return self::STATUS_ACTIVE === $this->status;
+    }
+
+    public function getRatingAverage()
+    {
+        return $this->ratingAverage;
+    }
+
+    public function getReviewCount()
+    {
+        return $this->reviewCount;
+    }
+
+    public function setReviewStats($count, $average)
+    {
+        $this->reviewCount = (int) $count;
+        $this->ratingAverage = number_format((float) $average, 2, '.', '');
+
+        return $this;
     }
 
     public function getImages()
