@@ -1,0 +1,28 @@
+{% extends 'frontend/layout.html.twig' %}
+
+{% block title %}Categories | MyShop{% endblock %}
+
+{% block content %}
+    <h1 class="h3 mb-4">Categories</h1>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        {% for category in categories %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h5">
+                            <a href="{{ path('category_show', {'slug': category.slug}) }}" class="text-decoration-none stretched-link">
+                                <i class="bi bi-tag me-1"></i>{{ category.name }}
+                            </a>
+                        </h2>
+                        {% if category.description %}
+                            <p class="small text-muted mb-0">{{ category.description|slice(0, 120) }}{{ category.description|length > 120 ? '…' : '' }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12"><div class="alert alert-light border">No categories yet.</div></div>
+        {% endfor %}
+    </div>
+{% endblock %}

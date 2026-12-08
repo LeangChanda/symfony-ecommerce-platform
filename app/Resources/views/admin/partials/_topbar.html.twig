@@ -1,0 +1,10 @@
+<nav class="navbar bg-white border-bottom px-3">
+    <button class="btn btn-outline-secondary" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <i class="bi bi-list"></i>
+    </button>
+    <div class="d-flex align-items-center gap-3">
+        <a href="{{ path('home') }}" class="text-decoration-none small"><i class="bi bi-shop"></i> View site</a>
+        <span class="text-muted small"><i class="bi bi-person-circle"></i> {{ app.user.email }}</span>
+        <a href="{{ path('logout') }}" class="btn btn-sm btn-outline-secondary">Log out</a>
+    </div>
+</nav>

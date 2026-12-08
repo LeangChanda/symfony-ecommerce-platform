@@ -1,0 +1,131 @@
+{% extends 'frontend/layout.html.twig' %}
+
+{% block title %}{{ product.name }} | MyShop{% endblock %}
+
+{% block content %}
+    {% set images = product.imagesPrimaryFirst %}
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{{ path('home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('category_show', {'slug': product.category.slug}) }}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            {% if images %}
+                <div id="productGallery" class="carousel slide" data-bs-ride="false">
+                    <div class="carousel-inner rounded border bg-white">
+                        {% for image in images %}
+                            <div class="carousel-item{{ loop.first ? ' active' : '' }}">
+                                <img src="{{ asset('uploads/products/' ~ image.filename) }}" alt="{{ product.name }}"
+                                     class="d-block w-100" style="aspect-ratio:1/1;object-fit:contain">
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if images|length > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#productGallery" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#productGallery" data-bs-slide="next">
+                            <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    {% endif %}
+                </div>
+
+                {% if images|length > 1 %}
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% for image in images %}
+                            <button type="button" class="btn p-0 border rounded overflow-hidden"
+                                    data-bs-target="#productGallery" data-bs-slide-to="{{ loop.index0 }}"
+                                    aria-label="Show image {{ loop.index }}">
+                                <img src="{{ asset('uploads/products/' ~ image.filename) }}" alt=""
+                                     style="width:64px;height:64px;object-fit:cover" loading="lazy">
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="rounded border bg-light text-muted d-flex align-items-center justify-content-center" style="aspect-ratio:1/1">
+                    <i class="bi bi-image" style="font-size:4rem"></i>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            {% if product.brand and product.brand.isActive %}
+                <a href="{{ path('brand_show', {'slug': product.brand.slug}) }}" class="text-decoration-none text-muted">{{ product.brand.name }}</a>
+            {% endif %}
+            <h1 class="h2 mt-1">{{ product.name }}</h1>
+            <div class="small text-muted mb-3">SKU: {{ product.sku }}</div>
+
+            <div class="mb-3">
+                {% if product.onSale %}
+                    <span class="fs-2 fw-bold text-danger">{{ currency_symbol }}{{ product.salePrice|number_format(2) }}</span>
+                    <span class="text-muted text-decoration-line-through ms-2">{{ currency_symbol }}{{ product.price|number_format(2) }}</span>
+                    <span class="badge bg-danger ms-2">Save {{ product.discountPercent }}%</span>
+                {% else %}
+                    <span class="fs-2 fw-bold">{{ currency_symbol }}{{ product.price|number_format(2) }}</span>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                {% if not product.inStock %}
+                    <span class="badge bg-danger fs-6">Out of stock</span>
+                {% elseif product.inventory.low %}
+                    <span class="text-warning fw-semibold"><i class="bi bi-exclamation-circle"></i> Only {{ product.stockQuantity }} left</span>
+                {% else %}
+                    <span class="text-success fw-semibold"><i class="bi bi-check-circle"></i> In stock</span>
+                {% endif %}
+            </div>
+
+            {% if product.shortDescription %}
+                <p>{{ product.shortDescription }}</p>
+            {% endif %}
+
+            {% if product.inStock %}
+                {% if is_granted('ROLE_CUSTOMER') %}
+                    <form method="post" action="{{ path('cart_add', {'id': product.id}) }}" class="d-flex flex-wrap gap-2 mb-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('cart_add_' ~ product.id) }}">
+                        <input type="number" name="quantity" value="1" min="1"
+                               max="{{ min(product.stockQuantity, cart_max_quantity) }}"
+                               class="form-control form-control-lg" style="max-width:100px" aria-label="Quantity">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cart-plus"></i> Add to cart
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{{ path('login') }}" class="btn btn-primary btn-lg mb-2">
+                        <i class="bi bi-cart-plus"></i> Log in to add to cart
+                    </a>
+                {% endif %}
+            {% else %}
+                <button type="button" class="btn btn-secondary btn-lg mb-2" disabled>Out of stock</button>
+            {% endif %}
+            <div>
+                {% include 'frontend/favorite/_button.html.twig' with {'product': product, 'large': true} %}
+            </div>
+        </div>
+    </div>
+
+    {% if product.description %}
+        <hr class="my-4">
+        <h2 class="h5">Description</h2>
+        <p>{{ product.description|nl2br }}</p>
+    {% endif %}
+
+    {% if related %}
+        <hr class="my-4">
+        <h2 class="h5 mb-3">You may also like</h2>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            {% for product in related %}
+                {% include 'frontend/catalog/_card.html.twig' %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

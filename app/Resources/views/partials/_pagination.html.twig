@@ -1,0 +1,21 @@
+{% if pages > 1 %}
+    {% set params = app.request.attributes.get('_route_params')|default([])|merge(app.request.query.all) %}
+    {% set routeName = app.request.attributes.get('_route') %}
+    {% set startPage = max(1, page - 2) %}
+    {% set endPage = min(pages, page + 2) %}
+    <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm mb-0 flex-wrap">
+            <li class="page-item{{ page <= 1 ? ' disabled' : '' }}">
+                <a class="page-link" href="{{ path(routeName, params|merge({'page': page - 1})) }}">Previous</a>
+            </li>
+            {% for p in startPage..endPage %}
+                <li class="page-item{{ p == page ? ' active' : '' }}">
+                    <a class="page-link" href="{{ path(routeName, params|merge({'page': p})) }}">{{ p }}</a>
+                </li>
+            {% endfor %}
+            <li class="page-item{{ page >= pages ? ' disabled' : '' }}">
+                <a class="page-link" href="{{ path(routeName, params|merge({'page': page + 1})) }}">Next</a>
+            </li>
+        </ul>
+    </nav>
+{% endif %}

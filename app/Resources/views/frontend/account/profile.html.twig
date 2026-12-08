@@ -1,0 +1,26 @@
+{% extends 'frontend/layout.html.twig' %}
+
+{% block title %}My account | MyShop{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-3">{% include 'frontend/account/_menu.html.twig' %}</div>
+        <div class="col-lg-9">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-semibold">My profile</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Name</dt>
+                        <dd class="col-sm-9">{{ user.profile.fullName }}</dd>
+                        <dt class="col-sm-3">Email</dt>
+                        <dd class="col-sm-9">{{ user.email }}</dd>
+                        <dt class="col-sm-3">Phone</dt>
+                        <dd class="col-sm-9">{{ user.profile.phone ?: '—' }}</dd>
+                        <dt class="col-sm-3">Member since</dt>
+                        <dd class="col-sm-9">{{ user.createdAt|date('d M Y') }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

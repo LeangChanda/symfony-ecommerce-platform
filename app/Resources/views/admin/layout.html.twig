@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+{% endblock %}
+
+{% block title %}Admin | MyShop{% endblock %}
+
+{% block body %}
+    <div class="admin-wrapper d-flex">
+        <aside id="adminSidebar" class="admin-sidebar bg-dark text-light">
+            {% include 'admin/partials/_sidebar.html.twig' %}
+        </aside>
+
+        <div class="admin-main flex-grow-1">
+            {% include 'admin/partials/_topbar.html.twig' %}
+            <main class="p-4">
+                {% include 'frontend/partials/_flash.html.twig' %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/app.js') }}"></script>
+{% endblock %}

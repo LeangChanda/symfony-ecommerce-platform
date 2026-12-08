@@ -1,0 +1,41 @@
+{% extends 'frontend/layout.html.twig' %}
+
+{% block title %}Log in | MyShop{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 text-center mb-4">Log in</h1>
+
+                    {% if error %}
+                        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                    {% endif %}
+
+                    <form action="{{ path('login') }}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Email address</label>
+                            <input type="email" id="username" name="_username" value="{{ last_username }}"
+                                   class="form-control" required autofocus autocomplete="email">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" id="password" name="_password"
+                                   class="form-control" required autocomplete="current-password">
+                        </div>
+
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                        <button type="submit" class="btn btn-primary w-100">Log in</button>
+                    </form>
+
+                    <div class="d-flex justify-content-between mt-3 small">
+                        <a href="{{ path('forgot_password') }}">Forgot your password?</a>
+                        <a href="{{ path('register') }}">Create an account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ title }} | Admin{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">{{ title }}</h1>
+        <a href="{{ path('admin_product_index') }}" class="btn btn-link">Back to products</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        {{ form_row(form.name) }}
+
+                        <div class="row">
+                            <div class="col-md-6">{{ form_row(form.sku) }}</div>
+                            <div class="col-md-6">{{ form_row(form.status) }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">{{ form_row(form.category) }}</div>
+                            <div class="col-md-6">{{ form_row(form.brand) }}</div>
+                        </div>
+
+                        {{ form_row(form.shortDescription) }}
+                        {{ form_row(form.description) }}
+
+                        <div class="row">
+                            <div class="col-md-6">{{ form_row(form.price) }}</div>
+                            <div class="col-md-6">{{ form_row(form.salePrice) }}</div>
+                        </div>
+
+                        <h2 class="h6 mt-2">Stock</h2>
+                        <div class="row">
+                            <div class="col-md-6">{{ form_row(form.inventory.quantity) }}</div>
+                            <div class="col-md-6">{{ form_row(form.inventory.lowStockThreshold) }}</div>
+                        </div>
+
+                        <h2 class="h6 mt-2">Images</h2>
+                        {{ form_row(form.newImages) }}
+                        <p class="small text-muted">
+                            Up to {{ constant('AppBundle\\Entity\\Product::MAX_IMAGES') }} images in total.
+                            The first image becomes the main image.
+                        </p>
+
+                        <button type="submit" class="btn btn-primary">Save product</button>
+                        <button type="submit" name="save_action" value="continue" class="btn btn-outline-primary">Save and continue editing</button>
+                        <a href="{{ path('admin_product_index') }}" class="btn btn-link">Cancel</a>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            {% if product.id %}
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white fw-semibold">Images ({{ product.images|length }})</div>
+                    <div class="card-body">
+                        {% for image in product.images %}
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <img src="{{ asset('uploads/products/' ~ image.filename) }}" alt="{{ image.originalName }}"
+                                     class="rounded" style="width:72px;height:72px;object-fit:cover">
+                                <div class="flex-grow-1 small">
+                                    <div class="text-truncate" style="max-width:150px" title="{{ image.originalName }}">{{ image.originalName }}</div>
+                                    {% if image.primary %}
+                                        <span class="badge bg-success">Main image</span>
+                                    {% else %}
+                                        <form method="post" action="{{ path('admin_product_image_primary', {'id': product.id, 'imageId': image.id}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('primary_image_' ~ image.id) }}">
+                                            <button type="submit" class="btn btn-link btn-sm p-0">Make main</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                                <form method="post" action="{{ path('admin_product_image_delete', {'id': product.id, 'imageId': image.id}) }}"
+                                      onsubmit="return confirm('Delete this image permanently?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_image_' ~ image.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete image"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <p class="text-muted small mb-0">No images yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white fw-semibold">Recent stock changes</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>When</th><th class="text-end">Change</th><th class="text-end">After</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for movement in movements %}
+                                    <tr title="{{ movement.type }}{{ movement.note ? ' - ' ~ movement.note : '' }}{{ movement.actorEmail ? ' - ' ~ movement.actorEmail : '' }}">
+                                        <td class="small">{{ movement.createdAt|date('d M Y H:i') }}<br><span class="text-muted">{{ movement.type }}</span></td>
+                                        <td class="text-end {{ movement.quantityChange > 0 ? 'text-success' : 'text-danger' }}">{{ movement.quantityChange > 0 ? '+' : '' }}{{ movement.quantityChange }}</td>
+                                        <td class="text-end">{{ movement.quantityAfter }}</td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="3" class="text-center text-muted py-3 small">No stock changes yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-muted small">
+                        The image gallery and the stock history appear here after the product is saved.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

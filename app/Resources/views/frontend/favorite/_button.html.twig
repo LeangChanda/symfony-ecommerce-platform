@@ -1,0 +1,31 @@
+{% set large = large|default(false) %}
+
+{% if is_granted('ROLE_CUSTOMER') %}
+    {% set favorited = is_favorite(product) %}
+    <form method="post" action="{{ path('favorite_toggle', {'id': product.id}) }}" class="d-inline favorite-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('favorite_' ~ product.id) }}">
+        {% if large %}
+            <button type="submit" class="btn btn-lg {{ favorited ? 'btn-danger' : 'btn-outline-danger' }}">
+                <i class="bi {{ favorited ? 'bi-heart-fill' : 'bi-heart' }}"></i>
+                {{ favorited ? 'In your favorites' : 'Add to favorites' }}
+            </button>
+        {% else %}
+            <button type="submit" class="btn btn-sm btn-link text-danger p-0"
+                    aria-label="{{ favorited ? 'Remove from favorites' : 'Add to favorites' }}"
+                    title="{{ favorited ? 'Remove from favorites' : 'Add to favorites' }}">
+                <i class="bi {{ favorited ? 'bi-heart-fill' : 'bi-heart' }} fs-5"></i>
+            </button>
+        {% endif %}
+    </form>
+{% else %}
+    {% if large %}
+        <a href="{{ path('login') }}" class="btn btn-lg btn-outline-danger">
+            <i class="bi bi-heart"></i> Log in to save
+        </a>
+    {% else %}
+        <a href="{{ path('login') }}" class="btn btn-sm btn-link text-danger p-0 favorite-link"
+           aria-label="Log in to save favorites" title="Log in to save favorites">
+            <i class="bi bi-heart fs-5"></i>
+        </a>
+    {% endif %}
+{% endif %}

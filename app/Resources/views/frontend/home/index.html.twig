@@ -1,0 +1,49 @@
+{% extends 'frontend/layout.html.twig' %}
+
+{% block title %}Home | MyShop{% endblock %}
+
+{% block content %}
+    <div class="p-5 mb-4 bg-light rounded-3">
+        <h1 class="display-5 fw-bold">Welcome to MyShop</h1>
+        <p class="fs-5 text-muted">Quality products, delivered to your door.</p>
+        <a class="btn btn-primary btn-lg" href="{{ path('product_list') }}">Shop all products</a>
+    </div>
+
+    {% if categories %}
+        <h2 class="h4 mb-3">Shop by category</h2>
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+            {% for category in categories %}
+                <div class="col">
+                    <a href="{{ path('category_show', {'slug': category.slug}) }}"
+                       class="card h-100 border-0 shadow-sm text-decoration-none text-center">
+                        <div class="card-body py-4">
+                            <i class="bi bi-tag fs-2 text-primary"></i>
+                            <div class="fw-semibold mt-2 text-dark">{{ category.name }}</div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if on_sale %}
+        <h2 class="h4 mb-3">On sale</h2>
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+            {% for product in on_sale %}
+                {% include 'frontend/catalog/_card.html.twig' %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h2 class="h4 mb-0">New arrivals</h2>
+        <a href="{{ path('product_list') }}">View all</a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        {% for product in latest %}
+            {% include 'frontend/catalog/_card.html.twig' %}
+        {% else %}
+            <div class="col-12"><div class="alert alert-light border">Products are coming soon.</div></div>
+        {% endfor %}
+    </div>
+{% endblock %}

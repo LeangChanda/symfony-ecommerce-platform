@@ -1,0 +1,37 @@
+{% extends 'frontend/layout.html.twig' %}
+
+{% block title %}Register | MyShop{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 text-center mb-4">Create your account</h1>
+
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        {{ form_row(form.email) }}
+
+                        <div class="row">
+                            <div class="col-sm-6">{{ form_row(form.profile.firstName) }}</div>
+                            <div class="col-sm-6">{{ form_row(form.profile.lastName) }}</div>
+                        </div>
+                        {{ form_row(form.profile.phone) }}
+
+                        {{ form_errors(form.plainPassword) }}
+                        {{ form_row(form.plainPassword.first) }}
+                        {{ form_row(form.plainPassword.second) }}
+
+                        {{ form_row(form.agreeTerms) }}
+
+                        <button type="submit" class="btn btn-primary w-100">Register</button>
+                    {{ form_end(form) }}
+
+                    <p class="text-center small mt-3 mb-0">
+                        Already have an account? <a href="{{ path('login') }}">Log in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

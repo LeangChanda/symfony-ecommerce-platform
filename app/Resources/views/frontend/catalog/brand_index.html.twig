@@ -1,0 +1,28 @@
+{% extends 'frontend/layout.html.twig' %}
+
+{% block title %}Brands | MyShop{% endblock %}
+
+{% block content %}
+    <h1 class="h3 mb-4">Brands</h1>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        {% for brand in brands %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h5">
+                            <a href="{{ path('brand_show', {'slug': brand.slug}) }}" class="text-decoration-none stretched-link">
+                                <i class="bi bi-award me-1"></i>{{ brand.name }}
+                            </a>
+                        </h2>
+                        {% if brand.description %}
+                            <p class="small text-muted mb-0">{{ brand.description|slice(0, 120) }}{{ brand.description|length > 120 ? '…' : '' }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12"><div class="alert alert-light border">No brands yet.</div></div>
+        {% endfor %}
+    </div>
+{% endblock %}

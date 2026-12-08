@@ -1,0 +1,81 @@
+# Learn more about services, parameters and containers at
+# https://symfony.com/doc/current/service_container.html
+parameters:
+    #parameter_name: value
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        # automatically injects dependencies in your services
+        autowire: true
+        # automatically registers your services as commands, event subscribers, etc.
+        autoconfigure: true
+        # this means you cannot fetch services directly from the container via $container->get()
+        # if you need to do this, you can override this setting on individual services
+        public: false
+
+    # makes classes in src/AppBundle available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    AppBundle\:
+        resource: '../../src/AppBundle/*'
+        # you can exclude directories or files
+        # but if a service is unused, it's removed anyway
+        exclude: '../../src/AppBundle/{Entity,Repository,Tests}'
+
+    # controllers are imported separately to make sure they're public
+    # and have a tag that allows actions to type-hint services
+    AppBundle\Controller\:
+        resource: '../../src/AppBundle/Controller'
+        public: true
+        tags: ['controller.service_arguments']
+
+    AppBundle\Service\UserManager:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+            $encoder: '@security.password_encoder'
+
+    AppBundle\Service\PasswordResetService:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+            $encoder: '@security.password_encoder'
+            $mailer: '@mailer'
+            $twig: '@twig'
+            $router: '@router'
+            $logger: '@logger'
+            $fromEmail: '%app.mail_from%'
+    
+    AppBundle\Service\CatalogManager:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+    
+    AppBundle\Service\SlugGenerator:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+
+    AppBundle\Service\ProductImageUploader:
+        arguments:
+            $uploadDir: '%app.product_image_dir%'
+
+    AppBundle\Service\ProductManager:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+
+    AppBundle\Service\FavoriteManager:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+
+    AppBundle\Twig\ShopExtension:
+        arguments:
+            $tokenStorage: '@security.token_storage'
+    
+    AppBundle\Service\PricingCalculator:
+        arguments:
+            $orderDiscountThreshold: '%app.order_discount_threshold%'
+            $orderDiscountPercent: '%app.order_discount_percent%'
+            $freeShippingThreshold: '%app.free_shipping_threshold%'
+            $shippingMethods: '%app.shipping_methods%'
+
+    AppBundle\Service\CartManager:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+            $maxQuantity: '%app.cart_max_quantity%'

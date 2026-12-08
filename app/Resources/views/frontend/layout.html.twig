@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+{% endblock %}
+
+{% block body_class %}d-flex flex-column min-vh-100{% endblock %}
+
+{% block body %}
+    {% include 'frontend/partials/_navbar.html.twig' %}
+
+    <main class="flex-grow-1 py-4">
+        <div class="container">
+            {% include 'frontend/partials/_flash.html.twig' %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    {% include 'frontend/partials/_footer.html.twig' %}
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/app.js') }}"></script>
+{% endblock %}
